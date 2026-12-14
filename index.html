@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بازی ماهی گیری</title>
+    <style>
+        @import url('https://v1.fontapi.ir/css/Vazir');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazir', sans-serif;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(180deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        /* Screen 1 */
+        #screen1 {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+            margin-bottom: 30px;
+            z-index: 2;
+        }
+
+        .input-container {
+            margin-bottom: 40px;
+            z-index: 2;
+        }
+
+        .input-box {
+            background: #e0f2fe;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border-radius: 20px;
+            box-shadow: inset 5px 5px 10px #b6cedb, inset -5px -5px 10px #ffffff;
+            outline: none;
+            text-align: center;
+            width: 250px;
+            color: #333;
+        }
+
+        .start-btn {
+            background: linear-gradient(145deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            border-radius: 30px;
+            box-shadow: 5px 5px 15px #8bb5cc, -5px -5px 15px #ffffff;
+            cursor: pointer;
+            transition: transform 0.1s;
+            z-index: 2;
+        }
+
+        .start-btn:active {
+            transform: scale(0.95);
+            box-shadow: inset 5px 5px 10px #0088cc, inset -5px -5px 10px #4facfe;
+        }
+
+        .designer {
+            position: absolute;
+            bottom: 20px;
+            font-size: 1rem;
+            color: #555;
+            z-index: 2;
+        }
+
+        /* Sea Animations */
+        .bg-fishes {
+            position: absolute;
+            font-size: 2rem;
+            animation: swim linear infinite;
+            opacity: 0.5;
+            z-index: 1;
+        }
+
+        @keyframes swim {
+            from { transform: translateX(110vw); }
+            to { transform: translateX(-110vw); }
+        }
+
+        /* Screen 2 */
+        #screen2 {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            position: relative;
+            background: linear-gradient(180deg, #e0c3fc 0%, #8ec5fc 100%);
+            border: 8px solid #ffb6b9;
+            border-radius: 15px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            background: rgba(255,255,255,0.3);
+            border-radius: 0 0 20px 20px;
+        }
+
+        .play-area {
+            flex: 1;
+            position: relative;
+        }
+
+        .hook {
+            position: absolute;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            border: 2px solid #ccc;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            touch-action: none;
+            z-index: 20;
+        }
+        .hook::before {
+            content: '🪝';
+        }
+
+        .fishes-container {
+            display: flex;
+            justify-content: space-around;
+            padding-bottom: 20px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0,10 Q25,20 50,10 T100,10 L100,20 L0,20 Z" fill="rgba(255,255,255,0.3)"/></svg>') bottom repeat-x;
+        }
+
+        .target-fish {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 3rem;
+        }
+
+        .target-sign {
+            background: white;
+            padding: 5px 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: -10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            color: #ff6b6b;
+        }
+
+        /* Popups */
+        .popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255,255,255,0.95);
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 100;
+            display: none;
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* Particle Rain */
+        .rain-particle {
+            position: absolute;
+            font-size: 2rem;
+            animation: fall 2s linear forwards;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- صفحه اول -->
+    <div id="screen1">
+        <div class="title">-بازی ماهی گیری 🐟</div>
+        
+        <div class="input-container">
+            <input type="text" class="input-box" placeholder="نام و نام خانوادگی" id="playerName">
+        </div>
+
+        <button class="start-btn" onclick="startGame()">🌊بیا بریم تو دریا 🌊</button>
+
+        <div class="designer">طراح: شیما محمدی - دبستان دانش🩵</div>
+
+        <!-- پس زمینه متحرک -->
+        <div class="bg-fishes" style="top: 10%; animation-duration: 8s;">🐠</div>
+        <div class="bg-fishes" style="top: 30%; animation-duration: 12s; font-size: 3rem;">🐡</div>
+        <div class="bg-fishes" style="top: 60%; animation-duration: 10s;">🐟</div>
+        <div class="bg-fishes" style="top: 80%; animation-duration: 15s; font-size: 1.5rem;">🐠</div>
+    </div>
+
+    <!-- صفحه دوم -->
+    <div id="screen2">
+        <div class="header">
+            <div id="who"></div>
+            <div>زمان: <span id="time">60</span>🕐</div>
+            <div>امتیاز: <span id="score">0</span>⭐</div>
+        </div>
+
+        <div class="play-area" id="playArea">
+            <!-- قلاب ها در JS ساخته میشوند -->
+        </div>
+
+        <div class="fishes-container">
+            <div class="target-fish" data-sign="ایـ">🐟<div class="target-sign">ایـ</div></div>
+            <div class="target-fish" data-sign="یـ">🐠<div class="target-sign">یـ</div></div>
+            <div class="target-fish" data-sign="ی">🐡<div class="target-sign">ی</div></div>
+            <div class="target-fish" data-sign="ای">🦈<div class="target-sign">ای</div></div>
+        </div>
+
+        <div id="popup" class="popup"></div>
+    </div>
+
+    <script>
+        const words = [
+            { text: "ایران", sign: "ایـ" },
+            { text: "سیب", sign: "یـ" },
+            { text: "آبادی", sign: "ی" },
+            { text: "آماده‌ای", sign: "ای" },
+            { text: "ایستاد", sign: "ایـ" },
+            { text: "بیدار", sign: "یـ" },
+            { text: "آبی", sign: "ی" },
+            { text: "ستاره‌ای", sign: "ای" },
+            { text: "میز", sign: "یـ" }
+        ];
+
+        let score = 0;
+        let timeLeft = 60;
+        let timerInterval;
+        let activeHooks = 0;
+
+        function startGame() {
+            document.getElementById('screen1').style.display = 'none';
+            document.getElementById('screen2').style.display = 'flex';
+            score = 0;
+            timeLeft = 60;
+            document.getElementById('score').innerText = score;
+            document.getElementById('time').innerText = timeLeft;
+            
+            const name = document.getElementById('playerName').value.trim();
+            document.getElementById('who').textContent = name;
+            initHooks();
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('time').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame("زمان تمام شد! 🕒");
+                }
+            }, 1000);
+        }
+
+        function initHooks() {
+            const playArea = document.getElementById('playArea');
+            playArea.innerHTML = '';
+            activeHooks = words.length;
+
+            // هر کلمه در یک خانه‌ی جدا، با ترتیب تصادفی
+            const slots = words.map((w, i) => i).sort(() => Math.random() - 0.5);
+            words.forEach((word, index) => {
+                let hook = document.createElement('div');
+                hook.className = 'hook';
+                hook.innerText = word.text;
+                hook.dataset.sign = word.sign;
+                playArea.appendChild(hook);
+                const slot = slots[index];
+                const cellW = playArea.clientWidth / 2;
+                const cellH = playArea.clientHeight / Math.ceil(words.length / 2);
+                hook.style.left = (slot % 2) * cellW + (cellW - hook.offsetWidth) / 2 + 'px';
+                hook.style.top = Math.floor(slot / 2) * cellH + (cellH - hook.offsetHeight) / 2 + 'px';
+                makeDraggable(hook);
+            });
+        }
+
+        // کشیدن با انگشت و موس
+        function makeDraggable(elem) {
+            let startX, startY, initialLeft, initialTop, dragging = false;
+
+            function goBack() {
+                elem.style.left = initialLeft + 'px';
+                elem.style.top = initialTop + 'px';
+            }
+
+            elem.addEventListener('pointerdown', (e) => {
+                if (timeLeft <= 0) return;
+                dragging = true;
+                elem.setPointerCapture(e.pointerId);
+                startX = e.clientX;
+                startY = e.clientY;
+                initialLeft = elem.offsetLeft;
+                initialTop = elem.offsetTop;
+                elem.style.zIndex = 100;
+            });
+
+            elem.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                elem.style.left = initialLeft + e.clientX - startX + 'px';
+                elem.style.top = initialTop + e.clientY - startY + 'px';
+            });
+
+            elem.addEventListener('pointercancel', () => {
+                if (dragging) goBack();
+                dragging = false;
+            });
+
+            elem.addEventListener('pointerup', (e) => {
+                if (!dragging) return;
+                dragging = false;
+                elem.style.zIndex = 20;
+                if (timeLeft <= 0) { goBack(); return; }
+                elem.style.display = 'none';
+                let below = document.elementFromPoint(e.clientX, e.clientY);
+                elem.style.display = 'flex';
+                let targetFish = below ? below.closest('.target-fish') : null;
+
+                if (!targetFish) {
+                    goBack();
+                } else if (targetFish.dataset.sign === elem.dataset.sign) {
+                    elem.remove();
+                    score += 20;
+                    document.getElementById('score').innerText = score;
+                    activeHooks--;
+                    showPopup("آفرین ماهی گیر 🐟", true);
+                    if (activeHooks === 0) {
+                        clearInterval(timerInterval);
+                        setTimeout(() => {
+                            endGame("تمام شد صد آفرین به تو💪🏻<br>تو یک ماهی گیر حرفه ای شدی😍");
+                        }, 1500);
+                    }
+                } else {
+                    goBack();
+                    showPopup("یه بار دیگه انجام بده 🫣", false);
+                }
+            });
+        }
+
+        let popupTimer;
+
+        function showPopup(text, isCorrect) {
+            clearTimeout(popupTimer);
+            let popup = document.getElementById('popup');
+            popup.innerHTML = text;
+            popup.style.color = isCorrect ? '#2ecc71' : '#e74c3c';
+            popup.style.display = 'block';
+            
+            if (isCorrect) createRain();
+
+            popupTimer = setTimeout(() => {
+                popup.style.display = 'none';
+            }, 1500);
+        }
+
+        function createRain() {
+            const emojis = ['🐠', '🐡', '🐟'];
+            for(let i=0; i<30; i++) {
+                let p = document.createElement('div');
+                p.className = 'rain-particle';
+                p.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = -50 + 'px';
+                p.style.animationDuration = Math.random() * 1 + 1 + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 2000);
+            }
+        }
+
+        function endGame(msg) {
+            clearInterval(timerInterval);
+            clearTimeout(popupTimer);
+            let popup = document.getElementById('popup');
+            popup.innerHTML = msg;
+            popup.style.color = '#3498db';
+            popup.style.display = 'block';
+            
+            setTimeout(() => {
+                popup.style.display = 'none';
+                document.getElementById('screen2').style.display = 'none';
+                document.getElementById('screen1').style.display = 'flex';
+                document.getElementById('playerName').value = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
